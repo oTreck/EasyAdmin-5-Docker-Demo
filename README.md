@@ -2,9 +2,7 @@
 
 Unofficial Docker setup for the original [EasyAdmin 5 Demo](https://github.com/EasyCorp/easyadmin-demo) by EasyCorp. Explore and evaluate EasyAdmin locally without installing PHP or Composer. All credit goes to the original developers.
 
-<video src="doc/video/Easy-Admin-Demo.mp4" controls preload="metadata"></video>
-
-[Watch the demo video](doc/video/Easy-Admin-Demo.mp4)
+![EasyAdmin 5 live demo](doc/screenshots/live-demo.gif)
 
 > **About this repository**
 >
