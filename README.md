@@ -1,6 +1,6 @@
-# EasyAdmin 5 Docker Demo
+# EasyAdmin-5-Docker-Demo-Unofficial
 
-Run the official [EasyAdmin 5 demo application](https://github.com/EasyCorp/easyadmin-demo) locally with one command — no PHP, Composer, Symfony or database installation needed on your machine.
+Unofficial Docker setup for the original [EasyAdmin 5 Demo](https://github.com/EasyCorp/easyadmin-demo) by EasyCorp. Explore and evaluate EasyAdmin locally without installing PHP or Composer. All credit goes to the original developers.
 
 ![EasyAdmin 5 demo dashboard](doc/screenshots/index-light.webp)
 
@@ -35,8 +35,8 @@ the first build.
 ## Quick start
 
 ```bash
-git clone https://github.com/oTreck/EasyAdmin-5-Docker-Demo.git
-cd EasyAdmin-5-Docker-Demo
+git clone https://github.com/oTreck/EasyAdmin-5-Docker-Demo-Unofficial.git
+cd EasyAdmin-5-Docker-Demo-Unofficial
 docker compose up --build -d
 ```
 
