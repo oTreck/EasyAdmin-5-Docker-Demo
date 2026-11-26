@@ -1,69 +1,116 @@
 # EasyAdmin 5 Docker Demo
 
-Want to try EasyAdmin 5 locally without setting up PHP, Composer, Symfony or a database on your machine?
+Run the official [EasyAdmin 5 demo application](https://github.com/EasyCorp/easyadmin-demo) locally with one command — no PHP, Composer, Symfony or database installation needed on your machine.
 
-This project provides a ready-to-run Docker version of the official [EasyAdmin Demo](https://github.com/EasyCorp/easyadmin-demo). It is designed for developers who want to explore EasyAdmin, test its features and get familiar with its admin interface in minutes.
+![EasyAdmin 5 demo dashboard](doc/screenshots/index-light.webp)
 
-All you need is Docker.
+> **About this repository**
+>
+> This is the upstream EasyAdmin demo, unchanged, with one addition: **I only dockerized it.**
+> The application itself (controllers, entities, templates, translations, configuration,
+> fixtures and `composer.lock`) comes from EasyCorp. The project-specific files are only
+> the Docker setup (`Dockerfile`, `compose.yaml`, `docker/demo.env`), `.gitignore` and
+> the documentation. I did not develop the demo application.
+
+## Why use this?
+
+The upstream demo expects a local PHP 8.4 toolchain, Composer and a configured database.
+This repository wraps the same demo in a Docker image so that you can explore EasyAdmin 5
+in minutes, using only Docker. All dependencies are installed inside the image during
+the first build.
+
+## What is included
+
+- Symfony 8.1 and EasyAdmin 5 with PHP 8.4 and Composer inside the image
+- SQLite database with preloaded demo data (products, customers, orders, and more)
+- CRUD interfaces, role-based demo users and EasyAdmin's built-in feature tour
+- A named Docker volume for the database, so your changes survive restarts
+- Port binding to `127.0.0.1` only, for local use
 
 ## Requirements
 
-- Docker with Docker Compose
-- Internet access for the initial build
+- Docker with the Docker Compose plugin
+- Internet access for the initial image build (Composer and importmap downloads)
 
-## Quick Start
-
-Clone or download this repository, open a terminal in the project directory and run:
+## Quick start
 
 ```bash
+git clone https://github.com/oTreck/EasyAdmin-5-Docker-Demo.git
+cd EasyAdmin-5-Docker-Demo
 docker compose up --build -d
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in your browser.
+Open [http://localhost:8000](http://localhost:8000) in your browser. You are automatically
+logged in as the administrator, so you can explore all features immediately. After logging
+out, you can switch to another demo user on the login screen — no password is required:
 
-You will be automatically logged in as an administrator and can start exploring the demo immediately. The first build may take a few minutes while Docker downloads and installs the dependencies.
+| Demo user | Role | Access |
+| --- | --- | --- |
+| Elena Navarro (admin) | `ROLE_ADMIN` | Full access, including user switching |
+| Thomas Weber (editor) | `ROLE_EDITOR` | Can edit, cannot manage users |
+| Colette Moreau (reader) | `ROLE_USER` | Read-only view |
 
-## What's Included
+The first build can take a few minutes while Docker downloads and installs dependencies.
 
-- EasyAdmin 5 and Symfony
-- PHP 8.4 and Composer inside the Docker image
-- SQLite database with preloaded demo data
-- CRUD interfaces for products, customers, orders and more
-- Demo users with different permission levels
-- Built-in feature tour with source code examples
-- Persistent database storage using a Docker volume
+## Change the port
 
-No additional local PHP installation or database server is required.
-
-## Stop the Demo
+The demo is reachable only from your own machine. To use another host port:
 
 ```bash
-docker compose down
+APP_PORT=8081 docker compose up --build -d
 ```
 
-Your database changes are preserved.
+Then open [http://localhost:8081](http://localhost:8081). You can also put
+`APP_PORT=8081` in a local `.env` file; the container itself is configured from
+`docker/demo.env`.
 
-## Reset the Demo
+## Useful commands
 
-To restore the initial demo database:
+| Action | Command |
+| --- | --- |
+| Start / rebuild | `docker compose up --build -d` |
+| Stop (keeps your data) | `docker compose down` |
+| Show logs | `docker compose logs -f app` |
+| Reset to the original demo data | `docker compose down -v` then `docker compose up -d` |
+
+**Warning:** `docker compose down -v` deletes the `app-data` volume and all changes made
+in the demo. On the next start the bundled SQLite database is copied into a fresh volume.
+Images uploaded at runtime live inside the container and are lost when the image is rebuilt.
+
+## Docker implementation notes
+
+The containerization details (image, environment, volume and build steps) are documented
+in [README-Docker.md](README-Docker.md).
+
+## Working on the application
+
+The original development workflow still works if you have PHP 8.4 and Composer installed:
 
 ```bash
-docker compose down -v
-docker compose up -d
+make install   # PHP and importmap dependencies
+symfony serve  # start the local Symfony server
+make check     # lint and tests
+make fixtures  # reset the demo database
 ```
 
-**Warning:** This removes the database volume and all changes stored in it.
+## Local use only
 
-## Local Development Only
+This is a learning and evaluation demo. It runs in Symfony's `dev` environment with
+debug mode enabled, a fixed local secret and one-click login. Do not expose it to the
+public internet or use it as a production application.
 
-This demo is intended for local testing, evaluation and learning. It runs in Symfony's development environment with automatic administrator login and is not suitable for production or public deployment.
+## Troubleshooting
 
-## Credits and License
+- **Build fails:** the image build needs internet access for Composer and importmap.
+- **Port already in use:** set `APP_PORT` to a free port as shown above.
+- **Old or broken demo data:** reset with `docker compose down -v` and start again.
 
-This is an unofficial Docker adaptation of the original [EasyAdmin Demo Application](https://github.com/EasyCorp/easyadmin-demo) by EasyCorp.
+## Credits and license
 
-All credit for EasyAdmin and the original demo application goes to EasyCorp and its contributors. This project simply makes the demo easier to run locally with Docker.
+This is an unofficial Docker adaptation of the
+[EasyAdmin Demo Application](https://github.com/EasyCorp/easyadmin-demo) by EasyCorp.
+All credit for EasyAdmin and the original demo goes to EasyCorp and its contributors;
+this repository only makes the original demo easier to run locally.
 
-The project is distributed under the MIT License. See [LICENSE.md](LICENSE.md) for details.
-
-For more information, visit the [EasyAdmin documentation](https://symfony.com/bundles/EasyAdminBundle/current/index.html).# EasyAdmin-5-Docker-Demo
+The application is distributed under the MIT License. See [LICENSE.md](LICENSE.md).
+For more information, visit the [EasyAdmin documentation](https://symfony.com/bundles/EasyAdminBundle/current/index.html).
